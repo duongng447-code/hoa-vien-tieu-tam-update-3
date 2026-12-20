@@ -4,7 +4,7 @@ import { PETS, PET_BY } from './pets.js';
 import { sfx } from './audio.js';
 
 // ⚠️ ĐIỀN UID THẬT CỦA TÀI KHOẢN Slaydolam VÀO ĐÂY (lấy ở Firebase Auth)
-export const ADMIN_UID = 'DAN_UID_SLAYDOLAM_VAO_DAY';
+export const ADMIN_UID = 'ygTWxFf4YUhfTNQUW6H0BVeu8wk1';
 
 let db, meRef, onToast, onRedraw;
 export function initAdmin(database, getMeRef, getG, cb) { db = database; meRef = getMeRef; onToast = cb.toast; onRedraw = cb.redraw; }
