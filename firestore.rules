@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuth() { return request.auth != null; }
+    function isAdmin() { return isAuth() && request.auth.uid == 'ygTWxFf4YUhfTNQUW6H0BVeu8wk1'; }
+
+    match /users/{uid} {
+      allow read: if isAuth();
+      allow create: if isAuth() && request.auth.uid == uid;
+      allow update: if (isAuth() && request.auth.uid == uid) || isAdmin();
+      allow delete: if false;
+
+      match /requests/{reqId} {
+        allow read, delete: if isAuth() && (request.auth.uid == uid || isAdmin());
+        allow create: if isAuth() && reqId == request.auth.uid;
+        allow update: if false;
+      }
+      match /accepted/{accId} {
+        allow read, delete: if isAuth() && (request.auth.uid == uid || isAdmin());
+        allow create: if isAuth() && accId == request.auth.uid;
+        allow update: if false;
+      }
+      match /inbox/{msgId} {
+        allow read, delete: if isAuth() && request.auth.uid == uid;
+        allow create: if isAuth();
+        allow update: if false;
+      }
+    }
+
+    match /chat/{msg} {
+      allow read: if isAuth();
+      allow create: if isAuth() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.msg is string && request.resource.data.msg.size() > 0 && request.resource.data.msg.size() <= 200;
+      allow update, delete: if false;
+    }
+
+    match /feedbacks/{id} {
+      allow create: if isAuth();
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /adminLogs/{id} {
+      allow create: if isAdmin();
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /codes/{codeId} {
+      allow read: if isAuth();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isAuth()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used'])
+        && resource.data.active == true
+        && resource.data.maxUses is int && resource.data.maxUses > 0
+        && resource.data.used is int && resource.data.used < resource.data.maxUses
+        && request.resource.data.used == resource.data.used + 1
+        && (!('expiresAt' in resource.data) || resource.data.expiresAt > request.time));
+      match /claims/{uid} {
+        allow read: if isAuth() && (request.auth.uid == uid || isAdmin());
+        allow create: if isAuth() && request.auth.uid == uid;
+        allow update, delete: if isAdmin();
+      }
+    }
+  }
+}
